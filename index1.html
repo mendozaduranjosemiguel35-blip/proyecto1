@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Bolsillo Inteligente</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #0f2898;
+            --primary-dark: #0f60d9;
+            --secondary: #2196F3;
+            --danger: #F44336;
+            --warning: #FF9800;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --gray-light: #e9ecef;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+            --app-background: #f5f7fa;
+            --sidebar-width: 250px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--app-background);
+            color: var(--dark);
+            line-height: 1.6;
+            transition: var(--transition);
+            display: flex;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+            flex: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-logo i {
+            font-size: 1.8rem;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            text-align: left;
+        }
+
+        .nav-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-right: 4px solid white;
+        }
+
+        .nav-btn i {
+            font-size: 1.2rem;
+            width: 24px;
+        }
+
+        /* Pantallas */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px 0;
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Botones */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #1976D2;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #D32F2F;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--gray);
+            color: var(--gray);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--gray-light);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.875rem;
+        }
+
+        .btn-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            z-index: 99;
+        }
+
+        /* Formularios */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 16px;
+        }
+
+        /* Dashboard */
+        .balance-card {
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 5px 0;
+        }
+
+        .stat-income {
+            color: var(--primary);
+        }
+
+        .stat-expense {
+            color: var(--danger);
+        }
+
+        /* Lista de movimientos */
+        .movement-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .movement-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .movement-item:last-child {
+            border-bottom: none;
+        }
+
+        .movement-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .movement-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .movement-details h4 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .movement-details p {
+            font-size: 0.875rem;
+            color: var(--gray);
+        }
+
+        .movement-amount {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .income {
+            color: var(--primary);
+        }
+
+        .expense {
+            color: var(--danger);
+        }
+
+        /* Gráficas */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        /* Filtros */
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        /* Pantalla de inicio */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px;
+        }
+
+        .welcome-content {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .welcome-logo {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .welcome-form {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            margin-top: 30px;
+        }
+
+        /* Historial de movimientos */
+        .history-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .search-box input {
+            padding-left: 40px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .history-table th {
+            background-color: var(--gray-light);
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .history-table th:hover {
+            background-color: #e2e6ea;
+        }
+
+        .history-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .history-table tr:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 5px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .delete-btn:hover {
+            background-color: rgba(244, 67, 54, 0.1);
+        }
+
+        /* Perfil */
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .profile-info {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .profile-field {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .profile-field:last-child {
+            border-bottom: none;
+        }
+
+        .profile-label {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .profile-value {
+            color: var(--gray);
+        }
+
+        .color-picker {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .color-option {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.active {
+            border-color: var(--dark);
+            transform: scale(1.05);
+        }
+
+        .profile-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        /* Modal de período */
+        .period-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .period-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .period-option {
+            padding: 20px;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .period-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .period-option.active {
+            border-color: var(--primary);
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        .period-option i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        /* Selección específica de día/mes */
+        .specific-period {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--gray-light);
+            border-radius: var(--border-radius);
+        }
+
+        /* Mensaje de período no configurado */
+        .period-warning {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+
+        .period-warning i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--warning);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+
+            .sidebar-logo span, .nav-btn span {
+                display: none;
+            }
+
+            .screen {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .filters, .history-filters {
+                flex-direction: column;
+            }
+
+            .movement-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .history-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .color-picker {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .period-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar de Navegación -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fas fa-wallet"></i>
+            <span>Mi Bolsillo</span>
+        </div>
+        <div class="sidebar-nav">
+            <button class="nav-btn" id="dashboard-nav">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-btn" id="statistics-nav">
+                <i class="fas fa-chart-pie"></i>
+                <span>Estadísticas</span>
+            </button>
+            <button class="nav-btn" id="history-nav">
+                <i class="fas fa-history"></i>
+                <span>Historial</span>
+            </button>
+            <button class="nav-btn" id="profile-nav">
+                <i class="fas fa-user"></i>
+                <span>Perfil</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Pantalla de Inicio/Registro -->
+    <div id="welcome-screen" class="screen active">
+        <div class="welcome-screen">
+            <div class="welcome-content">
+                <div class="welcome-logo">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <h1 class="welcome-title">Mi Bolsillo Inteligente</h1>
+                <p class="welcome-subtitle">Controla tus gastos, ahorra más, vive mejor</p>
+                
+                <div class="welcome-form">
+                    <h2 style="margin-bottom: 20px;">Registro de Usuario</h2>
+                    <form id="register-form">
+                        <div class="form-group">
+                            <label class="form-label" for="full-name">Nombre Completo</label>
+                            <input type="text" id="full-name" class="form-control" placeholder="Ingresa tu nombre completo" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="phone">Número de Celular</label>
+                            <input type="tel" id="phone" class="form-control" placeholder="Ingresa tu número de celular" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="email">Correo Electrónico</label>
+                            <input type="email" id="email" class="form-control" placeholder="ejemplo@gmail.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="initial-balance">Saldo Inicial</label>
+                            <input type="number" id="initial-balance" class="form-control" placeholder="0.00" min="0" step="0.01" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Registrarse y Comenzar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla Principal -->
+    <div id="main-screen" class="screen">
+        <div class="container">
+            <!-- Dashboard -->
+            <div id="dashboard-section">
+                <div class="card balance-card">
+                    <h2>Saldo Actual</h2>
+                    <div class="balance-amount" id="current-balance">Bs 0.00</div>
+                    <p>Actualizado al día de hoy</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Resumen Financiero</h3>
+                        <button class="btn btn-outline btn-sm" id="configure-period-btn">
+                            <i class="fas fa-cog"></i> Configurar Período
+                        </button>
+                    </div>
+                    <div class="stats-container">
+                        <div class="stat-card">
+                            <p>Ingresos del <span id="period-label">Mes</span></p>
+                            <div class="stat-value stat-income" id="period-income">Bs 0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <p>Gastos del <span id="period-label-expense">Mes</span></p>
+                            <div class="stat-value stat-expense" id="period-expense">Bs 0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <p>Balance del <span id="period-label-balance">Mes</span></p>
+                            <div class="stat-value" id="period-balance">Bs 0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Últimos Movimientos</h3>
+                        <button class="btn btn-outline btn-sm" id="view-history-btn">Ver Historial</button>
+                    </div>
+                    <div class="movement-list" id="recent-movements">
+                        <!-- Los movimientos se cargarán aquí dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Estadísticas (oculta inicialmente) -->
+            <div id="statistics-section" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Estadísticas de Gastos</h3>
+                    </div>
+                    
+                    <div class="filters">
+                        <select id="period-filter" class="form-control filter-select">
+                            <option value="day">Diario</option>
+                            <option value="week">Semanal</option>
+                            <option value="month" selected>Mensual</option>
+                        </select>
+                        <select id="chart-type" class="form-control filter-select">
+                            <option value="pie">Gráfico Circular</option>
+                            <option value="bar">Gráfico de Barras</option>
+                            <option value="line">Gráfico de Líneas</option>
+                        </select>
+                    </div>
+
+                    <!-- Selector específico para día/mes -->
+                    <div id="specific-period-container" class="specific-period" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label" id="specific-period-label">Selecciona el día específico</label>
+                            <input type="date" id="specific-period-input" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="expenses-chart"></canvas>
+                    </div>
+                    
+                    <!-- Mensaje cuando el período no coincide -->
+                    <div id="period-warning" class="period-warning" style="display: none;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Período no configurado</h3>
+                        <p>Para ver las estadísticas de este período, debes configurarlo primero en el Dashboard.</p>
+                        <p>Período actual configurado: <strong id="current-configured-period">Mensual</strong></p>
+                        <button class="btn btn-primary" id="configure-from-stats">
+                            <i class="fas fa-cog"></i> Configurar Período
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Historial (oculta inicialmente) -->
+            <div id="history-section" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Historial de Movimientos</h3>
+                        <div>
+                            <button class="btn btn-outline btn-sm" id="export-history-btn">
+                                <i class="fas fa-download"></i> Exportar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="history-filters">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="search-history" class="form-control" placeholder="Buscar en descripción...">
+                        </div>
+                        <select id="type-filter" class="form-control filter-select">
+                            <option value="all">Todos los tipos</option>
+                            <option value="income">Solo ingresos</option>
+                            <option value="expense">Solo gastos</option>
+                        </select>
+                        <select id="category-filter" class="form-control filter-select">
+                            <option value="all">Todas las categorías</option>
+                            <!-- Las categorías se llenarán dinámicamente -->
+                        </select>
+                        <input type="month" id="month-filter" class="form-control filter-select">
+                    </div>
+
+                    <div class="movement-list">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th data-sort="date">Fecha <i class="fas fa-sort"></i></th>
+                                    <th data-sort="description">Descripción <i class="fas fa-sort"></i></th>
+                                    <th data-sort="category">Categoría <i class="fas fa-sort"></i></th>
+                                    <th data-sort="amount">Monto <i class="fas fa-sort"></i></th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <!-- Los movimientos del historial se cargarán aquí -->
+                            </tbody>
+                        </table>
+                        <div id="history-empty-state" class="empty-state" style="display: none;">
+                            <i class="fas fa-receipt"></i>
+                            <h3>No hay movimientos registrados</h3>
+                            <p>Agrega tu primer movimiento usando el botón "+"</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Perfil (oculta inicialmente) -->
+            <div id="profile-section" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Mi Perfil</h3>
+                    </div>
+                    <div class="profile-section">
+                        <div class="profile-avatar" id="profile-avatar">U</div>
+                        <div class="profile-info">
+                            <div class="profile-field">
+                                <span class="profile-label">Nombre:</span>
+                                <span class="profile-value" id="profile-name">Usuario</span>
+                            </div>
+                            <div class="profile-field">
+                                <span class="profile-label">Correo:</span>
+                                <span class="profile-value" id="profile-email">usuario@ejemplo.com</span>
+                            </div>
+                            <div class="profile-field">
+                                <span class="profile-label">Número:</span>
+                                <span class="profile-value" id="profile-phone">+1 234 567 8900</span>
+                            </div>
+                            <!-- Se eliminó el campo de saldo inicial -->
+                        </div>
+
+                        <div class="card" style="width: 100%;">
+                            <div class="card-header">
+                                <h4 class="card-title">Personalización</h4>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Color de fondo de la aplicación</label>
+                                <div class="color-picker" id="color-picker">
+                                    <!-- Las opciones de color se generarán dinámicamente -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="profile-actions">
+                            <button class="btn btn-outline" id="edit-profile-btn">
+                                <i class="fas fa-edit"></i> Editar Perfil
+                            </button>
+                            <button class="btn btn-danger" id="logout-btn">
+                                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón flotante para agregar movimiento -->
+            <button class="btn btn-primary btn-float" id="add-movement-btn">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal para agregar movimiento -->
+    <div id="movement-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div class="card" style="width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
+            <div class="card-header">
+                <h3 class="card-title">Agregar Movimiento</h3>
+                <button class="btn btn-outline btn-sm" id="close-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="movement-form">
+                <div class="form-group">
+                    <label class="form-label" for="movement-type">Tipo</label>
+                    <select id="movement-type" class="form-control form-select" required>
+                        <option value="">Selecciona un tipo</option>
+                        <option value="income">Ingreso</option>
+                        <option value="expense">Gasto</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="movement-category">Categoría</label>
+                    <select id="movement-category" class="form-control form-select" required>
+                        <option value="">Selecciona una categoría</option>
+                        <!-- Las opciones se llenarán dinámicamente -->
+                    </select>
+                </div>
+                <div id="category-details-container" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label" for="category-details">Detalles específicos</label>
+                        <input type="text" id="category-details" class="form-control" placeholder="Describe los detalles...">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="movement-description">Descripción</label>
+                    <input type="text" id="movement-description" class="form-control" placeholder="Describe el movimiento" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="movement-amount">Monto</label>
+                    <input type="number" id="movement-amount" class="form-control" placeholder="0.00" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="movement-date">Fecha</label>
+                    <input type="date" id="movement-date" class="form-control" required>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="button" class="btn btn-outline" id="cancel-movement" style="flex: 1;">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para seleccionar período -->
+    <div id="period-modal" class="period-modal">
+        <div class="card" style="width: 90%; max-width: 500px;">
+            <div class="card-header">
+                <h3 class="card-title">Selecciona tu período preferido</h3>
+                <button class="btn btn-outline btn-sm" id="close-period-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="card">
+                <p>¿Cómo prefieres ver tus estadísticas?</p>
+                <div class="period-options">
+                    <div class="period-option" data-period="day">
+                        <i class="fas fa-calendar-day"></i>
+                        <h4>Diario</h4>
+                        <p>Ver mis gastos día por día</p>
+                    </div>
+                    <div class="period-option" data-period="week">
+                        <i class="fas fa-calendar-week"></i>
+                        <h4>Semanal</h4>
+                        <p>Ver mis gastos por semana</p>
+                    </div>
+                    <div class="period-option" data-period="month">
+                        <i class="fas fa-calendar-alt"></i>
+                        <h4>Mensual</h4>
+                        <p>Ver mis gastos por mes</p>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="button" class="btn btn-outline" id="cancel-period" style="flex: 1;">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="save-period" style="flex: 1;">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de la aplicación
+        let userData = null;
+        let movements = [];
+        let categories = [
+            { 
+                id: 'food', 
+                name: 'Comida 🍕', 
+                type: 'expense', 
+                color: '#FF6384', 
+                icon: 'fas fa-utensils',
+                hasDetails: true,
+                detailPrompt: '¿Qué vas a comer? (ej: Pizza, Sushi, Hamburguesa)'
+            },
+            { 
+                id: 'transport', 
+                name: 'Transporte 🚗', 
+                type: 'expense', 
+                color: '#36A2EB', 
+                icon: 'fas fa-bus',
+                hasDetails: true,
+                detailPrompt: '¿En qué medio de transporte? (ej: Uber, Gasolina, Metro)'
+            },
+            { 
+                id: 'entertainment', 
+                name: 'Entretenimiento 🎬', 
+                type: 'expense', 
+                color: '#FFCE56', 
+                icon: 'fas fa-film',
+                hasDetails: true,
+                detailPrompt: '¿Qué tipo de entretenimiento? (ej: Cine, Concierto, Videojuegos)'
+            },
+            { 
+                id: 'shopping', 
+                name: 'Compras 🛍️', 
+                type: 'expense', 
+                color: '#4BC0C0', 
+                icon: 'fas fa-shopping-bag',
+                hasDetails: true,
+                detailPrompt: '¿Qué compraste? (ej: Ropa, Electrónicos, Zapatos)'
+            },
+            { 
+                id: 'health', 
+                name: 'Salud 🏥', 
+                type: 'expense', 
+                color: '#9966FF', 
+                icon: 'fas fa-heartbeat',
+                hasDetails: true,
+                detailPrompt: '¿En qué gastaste en salud? (ej: Médico, Medicinas, Gimnasio)'
+            },
+            { 
+                id: 'education', 
+                name: 'Educación 📚', 
+                type: 'expense', 
+                color: '#FF9F40', 
+                icon: 'fas fa-graduation-cap',
+                hasDetails: true,
+                detailPrompt: '¿En qué gastaste en educación? (ej: Libros, Cursos, Universidad)'
+            },
+            { 
+                id: 'bills', 
+                name: 'Facturas 💡', 
+                type: 'expense', 
+                color: '#C9CBCF', 
+                icon: 'fas fa-file-invoice',
+                hasDetails: true,
+                detailPrompt: '¿Qué factura pagaste? (ej: Luz, Agua, Internet, Teléfono)'
+            },
+            { 
+                id: 'other', 
+                name: 'Otros ❓', 
+                type: 'expense', 
+                color: '#8AC926', 
+                icon: 'fas fa-ellipsis-h',
+                hasDetails: true,
+                detailPrompt: 'Describe este gasto'
+            },
+            { 
+                id: 'salary', 
+                name: 'Salario 💰', 
+                type: 'income', 
+                color: '#4CAF50', 
+                icon: 'fas fa-money-check',
+                hasDetails: false
+            },
+            { 
+                id: 'bonus', 
+                name: 'Bonus 🎁', 
+                type: 'income', 
+                color: '#8BC34A', 
+                icon: 'fas fa-gift',
+                hasDetails: false
+            },
+            { 
+                id: 'investment', 
+                name: 'Inversiones 📈', 
+                type: 'income', 
+                color: '#2196F3', 
+                icon: 'fas fa-chart-line',
+                hasDetails: false
+            },
+            { 
+                id: 'other-income', 
+                name: 'Otros Ingresos 💸', 
+                type: 'income', 
+                color: '#00BCD4', 
+                icon: 'fas fa-hand-holding-usd',
+                hasDetails: false
+            }
+        ];
+
+        // Opciones de color de fondo
+        const backgroundColors = [
+            { name: 'Azul Claro', value: '#f0f8ff' },
+            { name: 'Blanco', value: '#ffffff' },
+            { name: 'Gris Claro', value: '#f5f7fa' },
+            { name: 'Verde Muy Claro', value: '#f0fff0' },
+            { name: 'Lavanda', value: '#f5f0ff' },
+            { name: 'Rosa Muy Claro', value: '#fff0f5' },
+            { name: 'Amarillo Muy Claro', value: '#fffaf0' },
+            { name: 'Cian Muy Claro', value: '#f0ffff' }
+        ];
+
+        // Variables para ordenamiento del historial
+        let currentSortField = 'date';
+        let currentSortDirection = 'desc';
+        let selectedPeriod = 'month'; // Período por defecto
+        let specificDate = null; // Para almacenar fecha específica seleccionada
+
+        // Elementos del DOM
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const mainScreen = document.getElementById('main-screen');
+        const registerForm = document.getElementById('register-form');
+        const currentBalance = document.getElementById('current-balance');
+        const periodIncome = document.getElementById('period-income');
+        const periodExpense = document.getElementById('period-expense');
+        const periodBalance = document.getElementById('period-balance');
+        const periodLabel = document.getElementById('period-label');
+        const periodLabelExpense = document.getElementById('period-label-expense');
+        const periodLabelBalance = document.getElementById('period-label-balance');
+        const recentMovements = document.getElementById('recent-movements');
+        const dashboardSection = document.getElementById('dashboard-section');
+        const statisticsSection = document.getElementById('statistics-section');
+        const historySection = document.getElementById('history-section');
+        const profileSection = document.getElementById('profile-section');
+        const dashboardNav = document.getElementById('dashboard-nav');
+        const statisticsNav = document.getElementById('statistics-nav');
+        const historyNav = document.getElementById('history-nav');
+        const profileNav = document.getElementById('profile-nav');
+        const addMovementBtn = document.getElementById('add-movement-btn');
+        const movementModal = document.getElementById('movement-modal');
+        const closeModal = document.getElementById('close-modal');
+        const cancelMovement = document.getElementById('cancel-movement');
+        const movementForm = document.getElementById('movement-form');
+        const movementType = document.getElementById('movement-type');
+        const movementCategory = document.getElementById('movement-category');
+        const categoryDetailsContainer = document.getElementById('category-details-container');
+        const categoryDetails = document.getElementById('category-details');
+        const viewHistoryBtn = document.getElementById('view-history-btn');
+        const exportHistoryBtn = document.getElementById('export-history-btn');
+        const periodFilter = document.getElementById('period-filter');
+        const chartType = document.getElementById('chart-type');
+        const searchHistory = document.getElementById('search-history');
+        const typeFilter = document.getElementById('type-filter');
+        const categoryFilter = document.getElementById('category-filter');
+        const monthFilter = document.getElementById('month-filter');
+        const historyTableBody = document.getElementById('history-table-body');
+        const historyEmptyState = document.getElementById('history-empty-state');
+        const profileAvatar = document.getElementById('profile-avatar');
+        const profileName = document.getElementById('profile-name');
+        const profileEmail = document.getElementById('profile-email');
+        const profilePhone = document.getElementById('profile-phone');
+        const colorPicker = document.getElementById('color-picker');
+        const editProfileBtn = document.getElementById('edit-profile-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const periodModal = document.getElementById('period-modal');
+        const closePeriodModal = document.getElementById('close-period-modal');
+        const cancelPeriod = document.getElementById('cancel-period');
+        const savePeriod = document.getElementById('save-period');
+        const configurePeriodBtn = document.getElementById('configure-period-btn');
+        const periodOptions = document.querySelectorAll('.period-option');
+        const periodWarning = document.getElementById('period-warning');
+        const currentConfiguredPeriod = document.getElementById('current-configured-period');
+        const configureFromStats = document.getElementById('configure-from-stats');
+        const specificPeriodContainer = document.getElementById('specific-period-container');
+        const specificPeriodLabel = document.getElementById('specific-period-label');
+        const specificPeriodInput = document.getElementById('specific-period-input');
+        
+        // Gráfico
+        let expensesChart = null;
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verificar si ya hay un usuario registrado
+            const savedUser = localStorage.getItem('miBolsilloUser');
+            if (savedUser) {
+                userData = JSON.parse(savedUser);
+                movements = JSON.parse(localStorage.getItem('miBolsilloMovements') || '[]');
+                
+                // Cargar preferencias de color
+                const savedBackgroundColor = localStorage.getItem('miBolsilloBackgroundColor');
+                if (savedBackgroundColor) {
+                    document.documentElement.style.setProperty('--app-background', savedBackgroundColor);
+                }
+                
+                // Cargar período preferido
+                const savedPeriod = localStorage.getItem('miBolsilloPreferredPeriod');
+                if (savedPeriod) {
+                    selectedPeriod = savedPeriod;
+                }
+                
+                showMainScreen();
+            }
+
+            // Configurar fecha actual en el formulario
+            const today = new Date();
+            const formattedDate = today.toISOString().split('T')[0];
+            document.getElementById('movement-date').value = formattedDate;
+            specificPeriodInput.value = formattedDate;
+            
+            // Configurar mes actual en el filtro
+            const now = new Date();
+            monthFilter.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+            // Event Listeners
+            registerForm.addEventListener('submit', handleRegister);
+            dashboardNav.addEventListener('click', () => showSection('dashboard'));
+            statisticsNav.addEventListener('click', () => showSection('statistics'));
+            historyNav.addEventListener('click', () => showSection('history'));
+            profileNav.addEventListener('click', () => showSection('profile'));
+            addMovementBtn.addEventListener('click', showMovementModal);
+            closeModal.addEventListener('click', hideMovementModal);
+            cancelMovement.addEventListener('click', hideMovementModal);
+            movementForm.addEventListener('submit', handleAddMovement);
+            movementType.addEventListener('change', updateCategoryOptions);
+            movementCategory.addEventListener('change', handleCategoryChange);
+            viewHistoryBtn.addEventListener('click', () => showSection('history'));
+            periodFilter.addEventListener('change', handlePeriodFilterChange);
+            chartType.addEventListener('change', updateChart);
+            exportHistoryBtn.addEventListener('click', exportHistory);
+            searchHistory.addEventListener('input', updateHistory);
+            typeFilter.addEventListener('change', updateHistory);
+            categoryFilter.addEventListener('change', updateHistory);
+            monthFilter.addEventListener('change', updateHistory);
+            editProfileBtn.addEventListener('click', editProfile);
+            logoutBtn.addEventListener('click', logout);
+            configurePeriodBtn.addEventListener('click', showPeriodModal);
+            closePeriodModal.addEventListener('click', hidePeriodModal);
+            cancelPeriod.addEventListener('click', hidePeriodModal);
+            savePeriod.addEventListener('click', savePreferredPeriod);
+            configureFromStats.addEventListener('click', showPeriodModal);
+            specificPeriodInput.addEventListener('change', updateChart);
+
+            // Event listeners para opciones de período
+            periodOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    periodOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Event listeners para ordenamiento de tabla
+            document.querySelectorAll('.history-table th[data-sort]').forEach(header => {
+                header.addEventListener('click', () => {
+                    const field = header.getAttribute('data-sort');
+                    sortHistory(field);
+                });
+            });
+
+            // Inicializar opciones de categoría
+            updateCategoryOptions();
+            updateCategoryFilter();
+            
+            // Inicializar selector de colores
+            initializeColorPicker();
+        });
+
+        // Manejar cambio en el filtro de período
+        function handlePeriodFilterChange() {
+            const selectedStatsPeriod = periodFilter.value;
+            
+            // Mostrar/ocultar selector específico según el período
+            if (selectedStatsPeriod === 'day') {
+                specificPeriodContainer.style.display = 'block';
+                specificPeriodLabel.textContent = 'Selecciona el día específico';
+            } else if (selectedStatsPeriod === 'month') {
+                specificPeriodContainer.style.display = 'block';
+                specificPeriodLabel.textContent = 'Selecciona el mes específico';
+                specificPeriodInput.type = 'month';
+            } else {
+                specificPeriodContainer.style.display = 'none';
+            }
+            
+            updateChart();
+        }
+
+        // Inicializar selector de colores
+        function initializeColorPicker() {
+            colorPicker.innerHTML = '';
+            
+            backgroundColors.forEach((color, index) => {
+                const colorOption = document.createElement('div');
+                colorOption.className = 'color-option';
+                colorOption.style.backgroundColor = color.value;
+                colorOption.title = color.name;
+                
+                // Marcar como activo si es el color actual
+                const currentBackground = getComputedStyle(document.documentElement).getPropertyValue('--app-background').trim();
+                if (color.value === currentBackground) {
+                    colorOption.classList.add('active');
+                    colorOption.innerHTML = '<i class="fas fa-check"></i>';
+                }
+                
+                colorOption.addEventListener('click', () => {
+                    selectBackgroundColor(color.value);
+                    
+                    // Actualizar estado visual
+                    document.querySelectorAll('.color-option').forEach(opt => {
+                        opt.classList.remove('active');
+                        opt.innerHTML = '';
+                    });
+                    colorOption.classList.add('active');
+                    colorOption.innerHTML = '<i class="fas fa-check"></i>';
+                });
+                
+                colorPicker.appendChild(colorOption);
+            });
+        }
+
+        // Seleccionar color de fondo
+        function selectBackgroundColor(color) {
+            document.documentElement.style.setProperty('--app-background', color);
+            localStorage.setItem('miBolsilloBackgroundColor', color);
+        }
+
+        // Manejar cambio de categoría
+        function handleCategoryChange() {
+            const selectedCategoryId = movementCategory.value;
+            const selectedCategory = categories.find(cat => cat.id === selectedCategoryId);
+            
+            if (selectedCategory && selectedCategory.hasDetails) {
+                categoryDetailsContainer.style.display = 'block';
+                categoryDetails.placeholder = selectedCategory.detailPrompt;
+                categoryDetails.required = true;
+            } else {
+                categoryDetailsContainer.style.display = 'none';
+                categoryDetails.required = false;
+            }
+        }
+
+        // Mostrar modal de período
+        function showPeriodModal() {
+            periodModal.style.display = 'flex';
+            
+            // Marcar la opción actual como activa
+            periodOptions.forEach(option => {
+                if (option.getAttribute('data-period') === selectedPeriod) {
+                    option.classList.add('active');
+                } else {
+                    option.classList.remove('active');
+                }
+            });
+        }
+
+        // Ocultar modal de período
+        function hidePeriodModal() {
+            periodModal.style.display = 'none';
+        }
+
+        // Guardar período preferido
+        function savePreferredPeriod() {
+            const selectedOption = document.querySelector('.period-option.active');
+            if (selectedOption) {
+                selectedPeriod = selectedOption.getAttribute('data-period');
+                localStorage.setItem('miBolsilloPreferredPeriod', selectedPeriod);
+                updateDashboard();
+                hidePeriodModal();
+                
+                // Actualizar estadísticas si están visibles
+                if (statisticsSection.style.display !== 'none') {
+                    updateChart();
+                }
+            } else {
+                alert('Por favor selecciona un período');
+            }
+        }
+
+        // Obtener nombre del período
+        function getPeriodName(period) {
+            switch(period) {
+                case 'day': return 'Diario';
+                case 'week': return 'Semanal';
+                case 'month': return 'Mensual';
+                default: return 'Mensual';
+            }
+        }
+
+        // Formatear moneda en Bs
+        function formatCurrency(amount) {
+            return `Bs ${amount.toFixed(2)}`;
+        }
+
+        // Manejar registro de usuario
+        function handleRegister(e) {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('full-name').value;
+            const phone = document.getElementById('phone').value;
+            const email = document.getElementById('email').value;
+            const initialBalance = parseFloat(document.getElementById('initial-balance').value);
+            
+            userData = {
+                fullName,
+                phone,
+                email,
+                initialBalance,
+                balance: initialBalance,
+                registrationDate: new Date().toISOString()
+            };
+            
+            // Guardar en localStorage
+            localStorage.setItem('miBolsilloUser', JSON.stringify(userData));
+            
+            // Inicializar movimientos vacíos
+            movements = [];
+            localStorage.setItem('miBolsilloMovements', JSON.stringify(movements));
+            
+            showMainScreen();
+        }
+
+        // Mostrar pantalla principal
+        function showMainScreen() {
+            welcomeScreen.classList.remove('active');
+            mainScreen.classList.add('active');
+            
+            // Actualizar perfil
+            updateProfile();
+            
+            // Actualizar dashboard
+            updateDashboard();
+        }
+
+        // Actualizar perfil
+        function updateProfile() {
+            profileAvatar.textContent = userData.fullName.charAt(0).toUpperCase();
+            profileName.textContent = userData.fullName;
+            profileEmail.textContent = userData.email;
+            profilePhone.textContent = userData.phone;
+            // Se eliminó la línea que mostraba el saldo inicial
+        }
+
+        // Mostrar sección específica
+        function showSection(section) {
+            // Actualizar botones de navegación
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (section === 'dashboard') {
+                dashboardSection.style.display = 'block';
+                statisticsSection.style.display = 'none';
+                historySection.style.display = 'none';
+                profileSection.style.display = 'none';
+                dashboardNav.classList.add('active');
+            } else if (section === 'statistics') {
+                dashboardSection.style.display = 'none';
+                statisticsSection.style.display = 'block';
+                historySection.style.display = 'none';
+                profileSection.style.display = 'none';
+                statisticsNav.classList.add('active');
+                updateChart();
+            } else if (section === 'history') {
+                dashboardSection.style.display = 'none';
+                statisticsSection.style.display = 'none';
+                historySection.style.display = 'block';
+                profileSection.style.display = 'none';
+                historyNav.classList.add('active');
+                updateHistory();
+            } else if (section === 'profile') {
+                dashboardSection.style.display = 'none';
+                statisticsSection.style.display = 'none';
+                historySection.style.display = 'none';
+                profileSection.style.display = 'block';
+                profileNav.classList.add('active');
+                updateProfile();
+            }
+        }
+
+        // Actualizar dashboard
+        function updateDashboard() {
+            // Calcular saldo actual
+            const balance = movements.reduce((total, movement) => {
+                return movement.type === 'income' ? total + movement.amount : total - movement.amount;
+            }, userData.initialBalance);
+            
+            currentBalance.textContent = formatCurrency(balance);
+            
+            // Actualizar etiquetas según el período seleccionado
+            const periodLabelText = getPeriodName(selectedPeriod);
+            
+            periodLabel.textContent = periodLabelText;
+            periodLabelExpense.textContent = periodLabelText;
+            periodLabelBalance.textContent = periodLabelText;
+            
+            // Calcular ingresos y gastos del período seleccionado
+            const periodMovements = filterMovementsByPeriod(selectedPeriod);
+            
+            const periodIncomeTotal = periodMovements
+                .filter(m => m.type === 'income')
+                .reduce((total, m) => total + m.amount, 0);
+                
+            const periodExpenseTotal = periodMovements
+                .filter(m => m.type === 'expense')
+                .reduce((total, m) => total + m.amount, 0);
+                
+            periodIncome.textContent = formatCurrency(periodIncomeTotal);
+            periodExpense.textContent = formatCurrency(periodExpenseTotal);
+            periodBalance.textContent = formatCurrency(periodIncomeTotal - periodExpenseTotal);
+            
+            // Mostrar movimientos recientes (últimos 5)
+            const recentMovementsList = movements.slice(0, 5);
+            displayMovements(recentMovementsList, recentMovements);
+        }
+
+        // Mostrar movimientos en una lista
+        function displayMovements(movementsList, container) {
+            if (movementsList.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 20px; color: var(--gray);">No hay movimientos registrados</p>';
+                return;
+            }
+            
+            container.innerHTML = movementsList.map(movement => {
+                const category = categories.find(c => c.id === movement.category);
+                const movementDate = new Date(movement.date);
+                const formattedDate = movementDate.toLocaleDateString('es-ES');
+                
+                // Incluir detalles si existen
+                const details = movement.details ? `<br><small>${movement.details}</small>` : '';
+                
+                return `
+                    <div class="movement-item">
+                        <div class="movement-info">
+                            <div class="movement-icon" style="background-color: ${category.color};">
+                                <i class="${category.icon}"></i>
+                            </div>
+                            <div class="movement-details">
+                                <h4>${movement.description}</h4>
+                                <p>${category.name} • ${formattedDate}${details}</p>
+                            </div>
+                        </div>
+                        <div class="movement-amount ${movement.type}">
+                            ${movement.type === 'income' ? '+' : '-'}${formatCurrency(movement.amount)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Mostrar modal para agregar movimiento
+        function showMovementModal() {
+            movementModal.style.display = 'flex';
+        }
+
+        // Ocultar modal
+        function hideMovementModal() {
+            movementModal.style.display = 'none';
+            movementForm.reset();
+            const today = new Date();
+            const formattedDate = today.toISOString().split('T')[0];
+            document.getElementById('movement-date').value = formattedDate;
+            categoryDetailsContainer.style.display = 'none';
+        }
+
+        // Actualizar opciones de categoría según el tipo seleccionado
+        function updateCategoryOptions() {
+            const selectedType = movementType.value;
+            movementCategory.innerHTML = '<option value="">Selecciona una categoría</option>';
+            
+            const filteredCategories = categories.filter(category => 
+                !selectedType || category.type === selectedType
+            );
+            
+            filteredCategories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category.id;
+                option.textContent = category.name;
+                movementCategory.appendChild(option);
+            });
+        }
+
+        // Actualizar filtro de categorías en el historial
+        function updateCategoryFilter() {
+            categoryFilter.innerHTML = '<option value="all">Todas las categorías</option>';
+            
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category.id;
+                option.textContent = category.name;
+                categoryFilter.appendChild(option);
+            });
+        }
+
+        // Manejar agregar movimiento
+        function handleAddMovement(e) {
+            e.preventDefault();
+            
+            const type = movementType.value;
+            const category = movementCategory.value;
+            const description = document.getElementById('movement-description').value;
+            const amount = parseFloat(document.getElementById('movement-amount').value);
+            const date = document.getElementById('movement-date').value;
+            const details = categoryDetails.value;
+            
+            if (!type || !category || !description || !amount || !date) {
+                alert('Por favor, completa todos los campos');
+                return;
+            }
+            
+            const newMovement = {
+                id: Date.now().toString(),
+                type,
+                category,
+                description,
+                amount,
+                date,
+                details: details || null
+            };
+            
+            movements.unshift(newMovement);
+            localStorage.setItem('miBolsilloMovements', JSON.stringify(movements));
+            
+            updateDashboard();
+            hideMovementModal();
+            
+            // Si estamos en la sección de estadísticas, actualizar el gráfico
+            if (statisticsSection.style.display !== 'none') {
+                updateChart();
+            }
+        }
+
+        // Actualizar gráfico de estadísticas
+        function updateChart() {
+            const selectedStatsPeriod = periodFilter.value;
+            const type = chartType.value;
+            
+            // Verificar si el período seleccionado en estadísticas coincide con el configurado
+            if (selectedStatsPeriod !== selectedPeriod) {
+                // Mostrar mensaje de advertencia
+                document.querySelector('.chart-container').style.display = 'none';
+                periodWarning.style.display = 'block';
+                currentConfiguredPeriod.textContent = getPeriodName(selectedPeriod);
+                
+                // Destruir gráfico anterior si existe
+                if (expensesChart) {
+                    expensesChart.destroy();
+                    expensesChart = null;
+                }
+                return;
+            }
+            
+            // Ocultar advertencia y mostrar gráfico
+            periodWarning.style.display = 'none';
+            document.querySelector('.chart-container').style.display = 'block';
+            
+            // Filtrar movimientos por período específico
+            let filteredMovements = [];
+            if (selectedStatsPeriod === 'day' && specificPeriodInput.value) {
+                // Filtrar por día específico
+                const selectedDate = new Date(specificPeriodInput.value);
+                filteredMovements = movements.filter(movement => {
+                    const movementDate = new Date(movement.date);
+                    return movementDate.toDateString() === selectedDate.toDateString();
+                });
+            } else if (selectedStatsPeriod === 'month' && specificPeriodInput.value) {
+                // Filtrar por mes específico
+                const [year, month] = specificPeriodInput.value.split('-');
+                filteredMovements = movements.filter(movement => {
+                    const movementDate = new Date(movement.date);
+                    return movementDate.getFullYear() === parseInt(year) && 
+                           movementDate.getMonth() + 1 === parseInt(month);
+                });
+            } else {
+                // Filtrar por período normal
+                filteredMovements = filterMovementsByPeriod(selectedStatsPeriod);
+            }
+            
+            // Obtener solo gastos para el gráfico
+            const expenses = filteredMovements.filter(m => m.type === 'expense');
+            
+            if (expenses.length === 0) {
+                // No hay gastos para mostrar
+                document.querySelector('.chart-container').innerHTML = '<div class="empty-state"><i class="fas fa-chart-pie"></i><h3>No hay gastos registrados</h3><p>Agrega algunos gastos para ver las estadísticas</p></div>';
+                
+                // Destruir gráfico anterior si existe
+                if (expensesChart) {
+                    expensesChart.destroy();
+                    expensesChart = null;
+                }
+                return;
+            }
+            
+            // Restaurar el canvas si fue reemplazado
+            if (!document.getElementById('expenses-chart')) {
+                document.querySelector('.chart-container').innerHTML = '<canvas id="expenses-chart"></canvas>';
+            }
+            
+            // Agrupar por categoría
+            const categoryTotals = {};
+            expenses.forEach(expense => {
+                if (!categoryTotals[expense.category]) {
+                    categoryTotals[expense.category] = 0;
+                }
+                categoryTotals[expense.category] += expense.amount;
+            });
+            
+            // Preparar datos para el gráfico
+            const labels = [];
+            const data = [];
+            const backgroundColors = [];
+            
+            Object.keys(categoryTotals).forEach(categoryId => {
+                const category = categories.find(c => c.id === categoryId);
+                if (category) {
+                    labels.push(category.name);
+                    data.push(categoryTotals[categoryId]);
+                    backgroundColors.push(category.color);
+                }
+            });
+            
+            // Destruir gráfico anterior si existe
+            if (expensesChart) {
+                expensesChart.destroy();
+            }
+            
+            // Crear nuevo gráfico
+            const ctx = document.getElementById('expenses-chart').getContext('2d');
+            
+            let chartConfig = {};
+            
+            if (type === 'pie' || type === 'doughnut') {
+                chartConfig = {
+                    type: type,
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: data,
+                            backgroundColor: backgroundColors,
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            },
+                            title: {
+                                display: true,
+                                text: `Distribución de Gastos - ${getPeriodName(selectedStatsPeriod)}`
+                            }
+                        }
+                    }
+                };
+            } else {
+                chartConfig = {
+                    type: type,
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Gastos por Categoría',
+                            data: data,
+                            backgroundColor: backgroundColors,
+                            borderColor: backgroundColors.map(color => color.replace('0.2', '1')),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: type === 'line'
+                            },
+                            title: {
+                                display: true,
+                                text: `Gastos por Categoría - ${getPeriodName(selectedStatsPeriod)}`
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return 'Bs ' + value;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+            }
+            
+            expensesChart = new Chart(ctx, chartConfig);
+        }
+
+        // Filtrar movimientos por período
+        function filterMovementsByPeriod(period) {
+            const now = new Date();
+            let startDate;
+            
+            switch(period) {
+                case 'day':
+                    startDate = new Date(now);
+                    startDate.setHours(0, 0, 0, 0);
+                    break;
+                case 'week':
+                    startDate = new Date(now);
+                    startDate.setDate(now.getDate() - 7);
+                    break;
+                case 'month':
+                    startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                    break;
+                default:
+                    startDate = new Date(0); // Desde el inicio de los tiempos
+            }
+            
+            return movements.filter(movement => {
+                const movementDate = new Date(movement.date);
+                return movementDate >= startDate;
+            });
+        }
+
+        // Actualizar historial de movimientos
+        function updateHistory() {
+            let filteredMovements = [...movements];
+            
+            // Aplicar filtros
+            const searchTerm = searchHistory.value.toLowerCase();
+            const typeValue = typeFilter.value;
+            const categoryValue = categoryFilter.value;
+            const monthValue = monthFilter.value;
+            
+            if (searchTerm) {
+                filteredMovements = filteredMovements.filter(m => 
+                    m.description.toLowerCase().includes(searchTerm) ||
+                    (m.details && m.details.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            if (typeValue !== 'all') {
+                filteredMovements = filteredMovements.filter(m => m.type === typeValue);
+            }
+            
+            if (categoryValue !== 'all') {
+                filteredMovements = filteredMovements.filter(m => m.category === categoryValue);
+            }
+            
+            if (monthValue) {
+                const [year, month] = monthValue.split('-');
+                filteredMovements = filteredMovements.filter(m => {
+                    const movementDate = new Date(m.date);
+                    return movementDate.getFullYear() === parseInt(year) && 
+                           movementDate.getMonth() + 1 === parseInt(month);
+                });
+            }
+            
+            // Ordenar movimientos
+            sortMovements(filteredMovements, currentSortField, currentSortDirection);
+            
+            // Mostrar movimientos en la tabla
+            displayHistoryTable(filteredMovements);
+        }
+
+        // Ordenar movimientos
+        function sortMovements(movementsList, field, direction) {
+            movementsList.sort((a, b) => {
+                let aValue, bValue;
+                
+                switch(field) {
+                    case 'date':
+                        aValue = new Date(a.date);
+                        bValue = new Date(b.date);
+                        break;
+                    case 'description':
+                        aValue = a.description.toLowerCase();
+                        bValue = b.description.toLowerCase();
+                        break;
+                    case 'category':
+                        aValue = a.category;
+                        bValue = b.category;
+                        break;
+                    case 'amount':
+                        aValue = a.amount;
+                        bValue = b.amount;
+                        break;
+                    default:
+                        aValue = a[field];
+                        bValue = b[field];
+                }
+                
+                if (aValue < bValue) return direction === 'asc' ? -1 : 1;
+                if (aValue > bValue) return direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
+
+        // Ordenar historial
+        function sortHistory(field) {
+            // Cambiar dirección si es el mismo campo
+            if (field === currentSortField) {
+                currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSortField = field;
+                currentSortDirection = 'asc';
+            }
+            
+            // Actualizar iconos de ordenamiento
+            document.querySelectorAll('.history-table th i').forEach(icon => {
+                icon.className = 'fas fa-sort';
+            });
+            
+            const currentHeader = document.querySelector(`.history-table th[data-sort="${field}"]`);
+            const icon = currentHeader.querySelector('i');
+            icon.className = currentSortDirection === 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down';
+            
+            updateHistory();
+        }
+
+        // Mostrar tabla de historial
+        function displayHistoryTable(movementsList) {
+            if (movementsList.length === 0) {
+                historyTableBody.innerHTML = '';
+                historyEmptyState.style.display = 'block';
+                return;
+            }
+            
+            historyEmptyState.style.display = 'none';
+            
+            historyTableBody.innerHTML = movementsList.map(movement => {
+                const category = categories.find(c => c.id === movement.category);
+                const movementDate = new Date(movement.date);
+                const formattedDate = movementDate.toLocaleDateString('es-ES');
+                
+                // Mostrar detalles si existen
+                const detailsCell = movement.details ? 
+                    `<td>${movement.description}<br><small style="color: var(--gray);">${movement.details}</small></td>` :
+                    `<td>${movement.description}</td>`;
+                
+                return `
+                    <tr>
+                        <td>${formattedDate}</td>
+                        ${detailsCell}
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 12px; height: 12px; border-radius: 50%; background-color: ${category.color};"></div>
+                                ${category.name}
+                            </div>
+                        </td>
+                        <td class="${movement.type}">
+                            ${movement.type === 'income' ? '+' : '-'}${formatCurrency(movement.amount)}
+                        </div>
+                        </td>
+                        <td>
+                            <button class="delete-btn" data-id="${movement.id}" title="Eliminar movimiento">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            // Agregar event listeners a los botones de eliminar
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const movementId = this.getAttribute('data-id');
+                    deleteMovement(movementId);
+                });
+            });
+        }
+
+        // Eliminar movimiento
+        function deleteMovement(movementId) {
+            if (confirm('¿Estás seguro de que quieres eliminar este movimiento?')) {
+                movements = movements.filter(m => m.id !== movementId);
+                localStorage.setItem('miBolsilloMovements', JSON.stringify(movements));
+                
+                updateDashboard();
+                updateHistory();
+                
+                if (statisticsSection.style.display !== 'none') {
+                    updateChart();
+                }
+            }
+        }
+
+        // Exportar historial
+        function exportHistory() {
+            if (movements.length === 0) {
+                alert('No hay movimientos para exportar');
+                return;
+            }
+            
+            let csvContent = "Fecha,Descripción,Detalles,Categoría,Tipo,Monto\n";
+            
+            movements.forEach(movement => {
+                const category = categories.find(c => c.id === movement.category);
+                const movementDate = new Date(movement.date);
+                const formattedDate = movementDate.toLocaleDateString('es-ES');
+                const details = movement.details ? `"${movement.details}"` : '';
+                
+                csvContent += `"${formattedDate}","${movement.description}",${details},"${category.name}","${movement.type === 'income' ? 'Ingreso' : 'Gasto'}","${movement.amount}"\n`;
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `historial_movimientos_${new Date().toISOString().slice(0,10)}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Editar perfil (función básica)
+        function editProfile() {
+            const newName = prompt('Nuevo nombre:', userData.fullName);
+            if (newName && newName.trim() !== '') {
+                userData.fullName = newName.trim();
+                localStorage.setItem('miBolsilloUser', JSON.stringify(userData));
+                updateProfile();
+            }
+        }
+
+        // Cerrar sesión
+        function logout() {
+            if (confirm('¿Estás seguro de que quieres cerrar sesión?')) {
+                // Limpiar datos de sesión (pero mantener preferencias como color de fondo)
+                localStorage.removeItem('miBolsilloUser');
+                localStorage.removeItem('miBolsilloMovements');
+                
+                // Regresar a la pantalla de inicio
+                welcomeScreen.classList.add('active');
+                mainScreen.classList.remove('active');
+                
+                // Limpiar formulario de registro
+                registerForm.reset();
+            }
+        }
+    </script>
+</body>
+</html>
